@@ -1057,16 +1057,16 @@ class _SettingsPageState extends State<SettingsPage> {
       if (Prefs.kaca.value)
         _row('Warna Latar (Tema Kaca)',
             sub:
-                'Merah bata polos, putih perak, atau gelap. Warna teks, ikon, dan panel menyesuaikan otomatis agar tetap jelas.',
+                'Putih, merah, atau gelap. Warna teks, ikon, dan panel menyesuaikan otomatis agar tetap jelas.',
             value: const {
-                  'bata': 'Merah Bata',
-                  'perak': 'Putih Perak',
+                  'perak': 'Putih',
+                  'bata': 'Merah',
                   'gelap': 'Gelap',
                 }[Prefs.kacaLatar.value] ??
-                'Merah Bata', onTap: () async {
+                'Putih', onTap: () async {
           final v = await _choose(
               'Warna Latar',
-              {'bata': 'Merah Bata', 'perak': 'Putih Perak', 'gelap': 'Gelap'},
+              {'perak': 'Putih', 'bata': 'Merah', 'gelap': 'Gelap'},
               Prefs.kacaLatar.value);
           if (v == null) return;
           await Prefs.setKacaLatar(v);

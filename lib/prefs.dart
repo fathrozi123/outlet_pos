@@ -7,8 +7,8 @@ class Prefs {
   static final katalog = ValueNotifier<String>('grid'); // grid | daftar
   static final kolom = ValueNotifier<int>(4); // 2..6
   static final kaca = ValueNotifier<bool>(false); // tema kaca (coba)
-  // warna latar tema kaca: bata (merah bata polos) | perak | gelap
-  static final kacaLatar = ValueNotifier<String>('bata');
+  // warna latar tema kaca: perak (Putih, bawaan) | bata (Merah) | gelap
+  static final kacaLatar = ValueNotifier<String>('perak');
 
   static Future<void> load() async {
     kategori.value = await Db.getSetting('ui_kategori') ?? 'reguler';
@@ -22,7 +22,7 @@ class Prefs {
     } else {
       // pengaturan lama: sakelar "latar gelap"
       kacaLatar.value =
-          (await Db.getSetting('ui_kaca_gelap')) == '1' ? 'gelap' : 'bata';
+          (await Db.getSetting('ui_kaca_gelap')) == '1' ? 'gelap' : 'perak';
     }
   }
 

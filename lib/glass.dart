@@ -2,18 +2,19 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Memberi tahu semua widget di bawahnya apakah Tema Kaca sedang aktif.
 /// Dipakai [GlassCard] supaya otomatis berganti antara Card biasa dan kaca.
 class GlassScope extends InheritedWidget {
   final bool glass;
 
-  /// Warna latar kaca: 'perak' (putih perak), 'gelap', atau 'bata' (merah
-  /// bata polos).
+  /// Warna latar kaca: 'perak' (Putih), 'gelap', atau 'bata' (Merah).
   final String latar;
 
-  /// true = latar kaca gelap: teks/ikon terang, kaca dibuat lebih bening.
-  bool get dark => latar == 'gelap';
+  /// true = mode teks terang (latar Gelap atau Merah): teks/ikon terang,
+  /// kaca dibuat lebih bening.
+  bool get dark => latar != 'perak';
   const GlassScope({
     super.key,
     required this.glass,
@@ -30,7 +31,7 @@ class GlassScope extends InheritedWidget {
     return (s?.glass ?? false) && (s?.dark ?? false);
   }
 
-  /// Tema kaca aktif DAN latarnya merah bata polos.
+  /// Tema kaca aktif DAN latarnya Merah (gambar merah-marun).
   static bool bataOf(BuildContext context) {
     final s = context.dependOnInheritedWidgetOfExactType<GlassScope>();
     return (s?.glass ?? false) && s?.latar == 'bata';
@@ -55,7 +56,11 @@ Color glassSurface(BuildContext context, [Color light = Colors.white]) =>
 /// Permukaan padat (dialog, panel samping, halaman penuh): [light] (putih)
 /// biasanya, tetapi di latar kaca gelap menjadi arang pekat.
 Color glassSolid(BuildContext context, [Color light = Colors.white]) =>
-    GlassScope.darkOf(context) ? const Color(0xFF1B2030) : light;
+    GlassScope.bataOf(context)
+        ? const Color(0xFF3A1014)
+        : GlassScope.darkOf(context)
+            ? const Color(0xFF1B2030)
+            : light;
 
 /// Latar berwarna-warni di belakang semua halaman. Kaca baru terlihat seperti
 /// kaca kalau ada sesuatu yang berwarna di belakangnya untuk dibiaskan,
@@ -101,10 +106,93 @@ class _GlassBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     // RepaintBoundary: latar digambar sekali saja, tidak ikut digambar ulang
     // setiap gelembung sentuhan bergerak.
+    if (latar == 'bata') return const RepaintBoundary(child: _MerahImage());
     return RepaintBoundary(
       child: CustomPaint(
         painter: _PearlPainter(latar: latar),
         child: const SizedBox.expand(),
+      ),
+    );
+  }
+}
+
+/// Latar Merah: gambar apa pun yang ada di folder `assets/bg/` (utamakan yang
+/// namanya memuat "merah"), ditampilkan apa adanya memenuhi layar. Folder itu
+/// dipindai lewat AssetManifest, jadi nama dan format berkas (jpg/png/webp)
+/// bebas. Warna dasar dipakai selagi gambar dicari/dimuat, dan sebagai cadangan
+/// kalau tidak ada gambar.
+class _MerahImage extends StatefulWidget {
+  const _MerahImage();
+
+  @override
+  State<_MerahImage> createState() => _MerahImageState();
+}
+
+class _MerahImageState extends State<_MerahImage> {
+  static const _dasar = Color(0xFF7E2E32);
+  static String? _cache;
+  static bool _done = false;
+
+  String? _path;
+  bool _siap = false;
+
+  static Future<String?> _temukan() async {
+    try {
+      final m = await AssetManifest.loadFromAssetBundle(rootBundle);
+      final ext = RegExp(r'\.(jpe?g|png|webp)$', caseSensitive: false);
+      final semua = m
+          .listAssets()
+          .where((a) => a.startsWith('assets/bg/') && ext.hasMatch(a))
+          .toList()
+        ..sort();
+      if (semua.isEmpty) return null;
+      return semua.firstWhere((a) => a.toLowerCase().contains('merah'),
+          orElse: () => semua.first);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (_done) {
+      _path = _cache;
+      _siap = true;
+    } else {
+      _temukan().then((p) {
+        _cache = p;
+        _done = true;
+        if (mounted) {
+          setState(() {
+            _path = p;
+            _siap = true;
+          });
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const cadangan = SizedBox.expand(
+      child: CustomPaint(painter: _PearlPainter(latar: 'bata')),
+    );
+    return ColoredBox(
+      color: _dasar,
+      child: SizedBox.expand(
+        child: !_siap
+            ? null
+            : _path == null
+                ? cadangan
+                : Image.asset(
+                    _path!,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.center,
+                    gaplessPlayback: true,
+                    filterQuality: FilterQuality.high,
+                    errorBuilder: (_, __, ___) => cadangan,
+                  ),
       ),
     );
   }
@@ -124,13 +212,11 @@ class _PearlPainter extends CustomPainter {
   bool get dark => latar == 'gelap';
   bool get bata => latar == 'bata';
 
-  // merah bata polos: satu warna rata. Dua cahaya selembut-lembutnya dari
-  // warna yang sama (sedikit lebih terang / gelap) hanya supaya panel kaca
-  // yang diburamkan punya sesuatu untuk dilembutkan; ubah alpha jadi 0 untuk
-  // benar-benar polos.
-  static const _bata = Color(0xFF9B3326);
-  static const _bataGlow = Color(0xFFC25544);
-  static const _bataDeep = Color(0xFF6E1D14);
+  // cadangan latar merah (dipakai bila gambar aset tidak termuat): marun
+  // dengan cahaya mawar yang lebih terang dan sudut yang lebih gelap.
+  static const _bata = Color(0xFF7E2E32);
+  static const _bataGlow = Color(0xFFB86B69);
+  static const _bataDeep = Color(0xFF5C1519);
 
   // palet terang (putih perak)
   static const _light = Color(0xFFF9FAFB);
@@ -167,9 +253,12 @@ class _PearlPainter extends CustomPainter {
 
     if (bata) {
       canvas.drawRect(rect, Paint()..color = _bata);
-      _orb(canvas, Offset(w * 0.15, h * 0.05), m * 0.6,
-          _bataGlow.withValues(alpha: 0.28));
-      _orb(canvas, Offset(w, h), m * 0.6, _bataDeep.withValues(alpha: 0.30));
+      _orb(canvas, Offset(w * 0.85, h * 0.05), m * 0.55,
+          _bataGlow.withValues(alpha: 0.45));
+      _orb(canvas, Offset(w * 0.75, h * 0.8), m * 0.5,
+          _bataGlow.withValues(alpha: 0.35));
+      _orb(canvas, Offset(w * 0.1, h * 0.55), m * 0.5,
+          _bataDeep.withValues(alpha: 0.50));
       return;
     }
 
@@ -253,8 +342,9 @@ class GlassPanel extends StatelessWidget {
   final double radius;
   final double blur;
 
-  /// Warna dasar kaca (hanya warna RGB-nya yang dipakai).
-  final Color tint;
+  /// Warna dasar kaca (hanya warna RGB-nya yang dipakai). Kosong = putih,
+  /// atau marun gelap di latar Merah supaya gambar merahnya tetap tampak.
+  final Color? tint;
 
   /// 1.0 = kaca bening. Naikkan (mis. 1.5) untuk panel yang butuh teks lebih
   /// mudah dibaca, turunkan (mis. 0.7) untuk kaca lebih bening.
@@ -270,7 +360,7 @@ class GlassPanel extends StatelessWidget {
     required this.child,
     this.radius = 24,
     this.blur = 18,
-    this.tint = Colors.white,
+    this.tint,
     this.strength = 1.0,
     this.borderColor,
     this.borderWidth = 1.2,
@@ -283,6 +373,10 @@ class GlassPanel extends StatelessWidget {
   final bool mac;
 
   static final ColorFilter _saturateMac = ColorFilter.matrix(_satMatrix(1.9));
+
+  // Latar Merah: kejenuhan hampir tidak dinaikkan, supaya merah tidak
+  // menyala berlebihan di balik kaca.
+  static final ColorFilter _saturateBata = ColorFilter.matrix(_satMatrix(1.1));
 
   // Blur dulu, lalu warna di baliknya dipekatkan (seperti kaca sungguhan).
   static final ColorFilter _saturate = ColorFilter.matrix(_satMatrix(1.5));
@@ -298,21 +392,26 @@ class GlassPanel extends StatelessWidget {
     ];
   }
 
-  Color _a(double v, double k) =>
-      tint.withValues(alpha: (v * k).clamp(0.0, 0.95).toDouble());
+  Color _a(Color t, double v, double k) =>
+      t.withValues(alpha: (v * k).clamp(0.0, 0.95).toDouble());
 
   @override
   Widget build(BuildContext context) {
     // Latar gelap: lapisan putih dibuat tipis supaya kaca tetap bening dan
     // teks terang di atasnya terbaca jelas (bukan putih pekat + teks putih).
     final dark = GlassScope.darkOf(context);
-    final k = dark ? strength * 0.42 : strength;
+    // Latar Merah: panel diberi lapisan marun gelap tembus pandang (bukan
+    // putih), sehingga gambar merah tetap terlihat di baliknya dan teks putih
+    // di atasnya terbaca jelas.
+    final bataTint = tint == null && GlassScope.bataOf(context);
+    final t = tint ?? (bataTint ? const Color(0xFF2A0508) : Colors.white);
+    final k = bataTint ? strength * 0.65 : (dark ? strength * 0.42 : strength);
     final r = BorderRadius.circular(radius);
     final body = ClipRRect(
       borderRadius: r,
       child: BackdropFilter(
         filter: ImageFilter.compose(
-          outer: mac ? _saturateMac : _saturate,
+          outer: bataTint ? _saturateBata : (mac ? _saturateMac : _saturate),
           inner: ImageFilter.blur(
               sigmaX: mac ? math.max(blur, 30.0) : blur,
               sigmaY: mac ? math.max(blur, 30.0) : blur,
@@ -334,8 +433,8 @@ class GlassPanel extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: mac
-                    ? [_a(0.52, k), _a(0.40, k)]
-                    : [_a(0.55, k), _a(0.30, k), _a(0.38, k)],
+                    ? [_a(t, 0.52, k), _a(t, 0.40, k)]
+                    : [_a(t, 0.55, k), _a(t, 0.30, k), _a(t, 0.38, k)],
                 stops: mac ? const [0.0, 1.0] : const [0.0, 0.55, 1.0],
               ),
             ),
