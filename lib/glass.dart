@@ -1032,31 +1032,23 @@ class _GlassBubbleButtonState extends State<GlassBubbleButton> {
   }
 }
 
-/// Latar AppBar saat Tema Kaca aktif: kaca berwarna merah merek.
+/// Latar AppBar saat Tema Kaca aktif: kotak merah merek, sama dengan AppBar
+/// tanpa Tema Kaca. Sengaja TANPA BackdropFilter: di belakang AppBar tidak ada
+/// konten untuk diburamkan, dan di browser HP (iOS) filter itu membuat kotak
+/// merahnya tidak tergambar sama sekali.
 class GlassAppBarBackground extends StatelessWidget {
   const GlassAppBarBackground({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                const Color(0xFF97291F).withValues(alpha: 0.88),
-                const Color(0xFF97291F).withValues(alpha: 0.72),
-              ],
-            ),
-            border: Border(
-              bottom: BorderSide(color: Colors.white.withValues(alpha: 0.35)),
-            ),
-          ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0xFF97291F),
+        border: Border(
+          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.35)),
         ),
       ),
+      child: const SizedBox.expand(),
     );
   }
 }
