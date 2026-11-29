@@ -323,7 +323,7 @@ class _ShellState extends State<Shell> {
     final cs = Theme.of(context).colorScheme;
     const dur = Duration(milliseconds: 220);
     final fg = sel
-        ? cs.primary
+        ? merahInk(context, cs.primary)
         : glassInk(context, const Color(0xFF6B5555), const Color(0xFFD5D8E2));
 
     // warna ikon berpindah halus, bukan berubah mendadak
@@ -382,7 +382,7 @@ class _ShellState extends State<Shell> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: sel
-                      ? cs.primary
+                      ? merahInk(context, cs.primary)
                       : glassInk(context, const Color(0xFF2B1B1B)),
                   fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
                   fontSize: 14,
@@ -430,7 +430,7 @@ class _ShellState extends State<Shell> {
               e.icon,
               size: 22,
               color: hasActiveChild
-                  ? cs.primary
+                  ? merahInk(context, cs.primary)
                   : glassInk(context, const Color(0xFF6B5555),
                       const Color(0xFFD5D8E2)),
             ),
@@ -440,7 +440,7 @@ class _ShellState extends State<Shell> {
                 fontSize: 14,
                 fontWeight: hasActiveChild ? FontWeight.w700 : FontWeight.w500,
                 color: hasActiveChild
-                    ? cs.primary
+                    ? merahInk(context, cs.primary)
                     : glassInk(context, const Color(0xFF2B1B1B)),
               ),
             ),
@@ -498,7 +498,11 @@ class _ShellState extends State<Shell> {
                           right: lbl ? 8 : 0, top: 4, bottom: 2),
                       child: IconButton(
                         tooltip: open ? 'Tutup Sidebar' : 'Buka Sidebar',
-                        color: Colors.white,
+                        // Tema Kaca latar Putih: tombol buka-tutup hitam
+                        color: (Prefs.kaca.value &&
+                                Prefs.kacaLatar.value == 'perak')
+                            ? Colors.black
+                            : Colors.white,
                         icon: Icon(open
                             ? Icons.menu_open_rounded
                             : Icons.menu_rounded),
@@ -728,13 +732,13 @@ class _ShellState extends State<Shell> {
         builder: (_, __) => _shell(context, Prefs.kaca.value),
       );
 
-  /// Di latar merah bata polos, isi halaman ditaruh di satu panel kaca buram
-  /// terang: teks gelap dan aksen merah (gaya terang) tetap jelas di atasnya,
-  /// sementara latar merah bata tampak di sekelilingnya.
+  /// Di latar Merah, isi halaman ditaruh di satu panel kaca marun tembus
+  /// pandang: gambar merah tetap terlihat di baliknya, dan teks putih di atasnya
+  /// terbaca jelas.
   Widget _framed(Widget c) => GlassPanel(
         radius: 24,
         mac: true,
-        strength: 1.45,
+        strength: 1.0,
         blur: 22,
         child: Material(type: MaterialType.transparency, child: c),
       );

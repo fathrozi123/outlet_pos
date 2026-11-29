@@ -97,8 +97,10 @@ class _CloudPageState extends State<CloudPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+  Widget build(BuildContext context) => glassBata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) {
+    final cs = glassScheme(context);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [

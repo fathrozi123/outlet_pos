@@ -94,7 +94,7 @@ class _StokKemasanPageState extends State<StokKemasanPage> {
     final habis = s <= 0;
     final tipis = !habis && s < 10;
     final color = habis
-        ? Color(0xFF97291F)
+        ? glassAccent()
         : tipis
             ? Colors.orange.shade800
             : cs.onSurface;
@@ -104,7 +104,7 @@ class _StokKemasanPageState extends State<StokKemasanPage> {
         title: Text('Kemasan $n',
             style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: habis
-            ? const Text('Habis', style: TextStyle(color: Color(0xFF97291F)))
+            ? Text('Habis', style: TextStyle(color: glassAccent()))
             : tipis
                 ? Text('Menipis',
                     style: TextStyle(color: Colors.orange.shade800))
@@ -117,8 +117,10 @@ class _StokKemasanPageState extends State<StokKemasanPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+  Widget build(BuildContext context) => glassBata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) {
+    final cs = glassScheme(context);
     final outlet = Target.myOutlet();
     return RefreshIndicator(
       onRefresh: _load,
@@ -127,7 +129,7 @@ class _StokKemasanPageState extends State<StokKemasanPage> {
         padding: const EdgeInsets.all(16),
         children: [
           Text('Stok Kemasan${outlet.isEmpty ? '' : ' • $outlet'}',
-              style: Theme.of(context).textTheme.titleLarge),
+              style: glassWh(context, Theme.of(context).textTheme.titleLarge)),
           const SizedBox(height: 4),
           Text(
               updated == null
@@ -143,15 +145,19 @@ class _StokKemasanPageState extends State<StokKemasanPage> {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                  color: cs.primaryContainer,
+                  color: GlassScope.bataOf(context)
+                      ? const Color(0x33000000)
+                      : cs.primaryContainer,
                   borderRadius: BorderRadius.circular(14)),
               child: Column(children: [
                 const Text('Total Kemasan'),
                 Text('$_total',
-                    style: Theme.of(context)
-                        .textTheme
-                        .displaySmall
-                        ?.copyWith(fontWeight: FontWeight.w900)),
+                    style: glassWh(
+                        context,
+                        Theme.of(context)
+                            .textTheme
+                            .displaySmall
+                            ?.copyWith(fontWeight: FontWeight.w900))),
               ]),
             ),
             const SizedBox(height: 12),

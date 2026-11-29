@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'glass.dart';
 import 'package:intl/intl.dart';
 import 'db.dart';
 import 'scope.dart';
@@ -396,8 +397,9 @@ class _TargetCardState extends State<TargetCard> {
     final pct = t == 0 ? 0.0 : (s / t).clamp(0.0, 1.0).toDouble();
     // Kecil: kuota habis = stok habis (merah). Normal/Besar tetap "tercapai".
     final habis = done && Target.limited.contains(n);
-    final color =
-        habis ? Color(0xFF97291F) : (done ? Colors.green : cs.primary);
+    final color = habis ? glassAccent() : (done ? Colors.green : cs.primary);
+    // Tema Kaca latar Merah: teks (bukan angka) menjadi hitam.
+    final ink = GlassScope.bataOf(context) ? Colors.black : null;
     // Layar sempit (HP) pada tampilan besar: kartu ditumpuk ke bawah, ukuran diperkecil.
     final pad = narrow ? 16.0 : (big ? 24.0 : 10.0);
     final nameSz = narrow ? 24.0 : (big ? 28.0 : 13.0);
@@ -424,8 +426,10 @@ class _TargetCardState extends State<TargetCard> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(n,
-                  style:
-                      TextStyle(fontWeight: FontWeight.w700, fontSize: nameSz)),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: nameSz,
+                      color: ink)),
               SizedBox(height: g1),
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -452,9 +456,10 @@ class _TargetCardState extends State<TargetCard> {
                   style: TextStyle(
                       fontSize: statSz,
                       fontWeight: FontWeight.w600,
-                      color: habis
-                          ? Color(0xFF97291F)
-                          : (done ? Colors.green : cs.outline))),
+                      color: ink ??
+                          (habis
+                              ? glassAccent()
+                              : (done ? Colors.green : cs.outline)))),
             ],
           )),
     );
@@ -462,7 +467,8 @@ class _TargetCardState extends State<TargetCard> {
 
   /// Kotak Jumat Promo: stok promo outlet (ditambah karyawan) + terpakai hari ini.
   Widget _promoSeg(ColorScheme cs, bool big, {bool narrow = false}) {
-    final color = promoStock <= 0 ? Color(0xFF97291F) : Colors.deepOrange;
+    final color = promoStock <= 0 ? glassAccent() : Colors.deepOrange;
+    final ink = GlassScope.bataOf(context) ? Colors.black : null;
     // Layar sempit (HP) pada tampilan besar: kartu ditumpuk ke bawah, ukuran diperkecil.
     final pad = narrow ? 16.0 : (big ? 24.0 : 10.0);
     final nameSz = narrow ? 24.0 : (big ? 28.0 : 13.0);
@@ -491,7 +497,9 @@ class _TargetCardState extends State<TargetCard> {
                 fit: BoxFit.scaleDown,
                 child: Text('Jumat Promo',
                     style: TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: nameSz)),
+                        fontWeight: FontWeight.w700,
+                        fontSize: nameSz,
+                        color: ink)),
               ),
               SizedBox(height: g1),
               FittedBox(
@@ -515,8 +523,8 @@ class _TargetCardState extends State<TargetCard> {
                     style: TextStyle(
                         fontSize: statSz,
                         fontWeight: FontWeight.w600,
-                        color:
-                            promoStock <= 0 ? Color(0xFF97291F) : cs.outline)),
+                        color: ink ??
+                            (promoStock <= 0 ? glassAccent() : cs.outline))),
               ),
             ],
           )),
@@ -526,6 +534,7 @@ class _TargetCardState extends State<TargetCard> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final ink = GlassScope.bataOf(context) ? Colors.black : null;
     final big = widget.big;
     final narrow = big && MediaQuery.of(context).size.width < 600;
     final cards = [
@@ -545,10 +554,12 @@ class _TargetCardState extends State<TargetCard> {
         child: Text(title,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-                fontWeight: FontWeight.w800, fontSize: big ? 24 : 14)),
+                fontWeight: FontWeight.w800,
+                fontSize: big ? 24 : 14,
+                color: ink)),
       ),
       Text(DateFormat('dd MMM yyyy').format(DateTime.now()),
-          style: TextStyle(fontSize: big ? 16 : 11, color: cs.outline)),
+          style: TextStyle(fontSize: big ? 16 : 11, color: ink ?? cs.outline)),
       if (widget.onStock != null)
         IconButton(
             tooltip: 'Atur stok kemasan',
@@ -562,7 +573,7 @@ class _TargetCardState extends State<TargetCard> {
       else
         IconButton(
           tooltip: big ? 'Tutup' : 'Perbesar',
-          icon: Icon(big ? Icons.close : Icons.fullscreen),
+          icon: Icon(big ? Icons.close : Icons.fullscreen, color: ink),
           onPressed: big
               ? () => Navigator.pop(context)
               : () => showDialog(

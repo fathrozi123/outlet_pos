@@ -20,6 +20,46 @@ final _kBtnPutih = FilledButton.styleFrom(
   side: const BorderSide(color: Color(0xFF97291F)),
 );
 
+/// Tema Kaca latar Merah: teks, ikon, dan ListTile bawaan di halaman admin
+/// menjadi putih supaya terbaca di atas panel marun. Tema lain tidak berubah.
+/// Dialog dan bottom sheet tetap memakai tema asli (latar putihnya terang),
+/// karena dibuka dari context di atas pembungkus ini.
+Widget _bata(BuildContext context, Widget child) {
+  if (!GlassScope.bataOf(context)) return child;
+  final t = Theme.of(context);
+  const putih = Colors.white;
+  return Theme(
+    data: t.copyWith(
+      textTheme: t.textTheme.apply(bodyColor: putih, displayColor: putih),
+      iconTheme: t.iconTheme.copyWith(color: putih),
+      listTileTheme: t.listTileTheme.copyWith(
+        textColor: putih,
+        iconColor: putih,
+        subtitleTextStyle: const TextStyle(color: Colors.white70),
+      ),
+      colorScheme: t.colorScheme.copyWith(
+        onSurface: putih,
+        onSurfaceVariant: Colors.white70,
+        outline: Colors.white70,
+      ),
+      inputDecorationTheme: t.inputDecorationTheme.copyWith(
+        fillColor: const Color(0x1AFFFFFF),
+        hintStyle: const TextStyle(color: Colors.white54, fontSize: 14),
+        labelStyle: const TextStyle(color: Colors.white70),
+      ),
+    ),
+    child: DefaultTextStyle.merge(
+      style: const TextStyle(color: putih),
+      child: child,
+    ),
+  );
+}
+
+/// Gaya teks yang menjadi putih di Tema Kaca latar Merah (untuk teks yang
+/// membaca Theme dari context di atas pembungkus [_bata]).
+TextStyle? _wh(BuildContext c, TextStyle? st) =>
+    GlassScope.bataOf(c) ? st?.copyWith(color: Colors.white) : st;
+
 const _periods = {'Harian': 10, 'Bulanan': 7, 'Tahunan': 4};
 String _now(int len) => DateTime.now().toIso8601String().substring(0, len);
 
@@ -40,11 +80,14 @@ String _periodLabel(String p) {
 
 Widget _title(BuildContext c, String t) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: Text(t, style: Theme.of(c).textTheme.titleLarge));
+    child: Text(t, style: _wh(c, Theme.of(c).textTheme.titleLarge)));
 
 Widget _note(String t) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: Text(t, style: const TextStyle(fontSize: 12)));
+    child: Builder(
+        builder: (c) => Text(t,
+            style: TextStyle(
+                fontSize: 12, color: merahInk(c, const Color(0xFF2B1B1B))))));
 
 Widget _bar(String label, num v, num max, String trailing) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
@@ -251,17 +294,23 @@ class _AdminDashboardState extends State<AdminDashboard> {
 
   Widget _stat(String label, String v, IconData i, {bool green = false}) {
     final cs = Theme.of(context).colorScheme;
-    final fg = green ? Colors.white : const Color(0xFF2B1B1B);
+    // Latar Merah: kartu putih jadi kartu gelap tembus pandang, teks putih.
+    final dark = GlassScope.bataOf(context);
+    final fg = (green || dark) ? Colors.white : const Color(0xFF2B1B1B);
     return Container(
       width: 175,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: green ? Colors.green.shade700 : Colors.white,
+        color: green
+            ? Colors.green.shade700
+            : (dark ? const Color(0x59000000) : Colors.white),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: green
               ? Colors.transparent
-              : cs.outlineVariant.withValues(alpha: 0.8),
+              : dark
+                  ? const Color(0x2EFFFFFF)
+                  : cs.outlineVariant.withValues(alpha: 0.8),
         ),
         boxShadow: [
           BoxShadow(
@@ -277,12 +326,13 @@ class _AdminDashboardState extends State<AdminDashboard> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: green
-                ? Colors.white.withValues(alpha: 0.2)
+            color: (green || dark)
+                ? Colors.white.withValues(alpha: dark && !green ? 0.14 : 0.2)
                 : cs.primaryContainer.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(i, size: 20, color: green ? Colors.white : cs.primary),
+          child: Icon(i,
+              size: 20, color: (green || dark) ? Colors.white : cs.primary),
         ),
         const SizedBox(height: 12),
         FittedBox(
@@ -296,7 +346,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
         Text(label,
             style: TextStyle(
                 fontSize: 12,
-                color: green ? Colors.white70 : cs.outline,
+                color: (green || dark) ? Colors.white70 : cs.outline,
                 fontWeight: FontWeight.w500)),
       ]),
     );
@@ -340,7 +390,9 @@ class _AdminDashboardState extends State<AdminDashboard> {
       );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _bata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) {
     final now = DateTime.now();
     final da = picked?.start ?? now, db = picked?.end ?? now;
     final ta = _iso(da), tb = _iso(db), mo = _now(7);
@@ -609,7 +661,9 @@ class _ReportSummaryState extends State<ReportSummary> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _bata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) {
     final now = DateTime.now();
     final cs = Theme.of(context).colorScheme;
     if (fut == null) _load(); // aman setelah hot reload
@@ -688,7 +742,8 @@ class _ReportSummaryState extends State<ReportSummary> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Text(outlet.isEmpty ? 'Semua Outlet' : outlet,
                       style: TextStyle(
-                          fontWeight: FontWeight.w600, color: cs.primary)),
+                          fontWeight: FontWeight.w600,
+                          color: merahInk(context, cs.primary))),
                 ),
                 InkWell(
                   onTap: _pickRange,
@@ -751,25 +806,27 @@ class _ReportSummaryState extends State<ReportSummary> {
                                   ?.copyWith(fontWeight: FontWeight.bold)),
                           const SizedBox(height: 4),
                           Text('Penjualan Kotor - Diskon - Modal - Beban',
-                              style: TextStyle(color: cs.outline)),
+                              style: TextStyle(
+                                  color: merahInk(
+                                      context, cs.outline, Colors.white70))),
                           const SizedBox(height: 8),
                           _sumRow('Penjualan Kotor', rp(kotor)),
                           const Divider(height: 1),
                           _sumRow('Diskon', '-${rp(diskon)}',
-                              color: diskon > 0 ? Color(0xFF97291F) : null),
+                              color: diskon > 0 ? glassAccent() : null),
                           const Divider(height: 1),
                           _sumRow('Total Pendapatan Kotor', rp(bersih),
                               bold: true),
                           const Divider(height: 1),
                           _sumRow('Modal', '-${rp(modal)}',
-                              color: modal > 0 ? Color(0xFF97291F) : null),
+                              color: modal > 0 ? glassAccent() : null),
                           const Divider(height: 1),
                           _sumRow('Beban', '-${rp(beban)}',
-                              color: beban > 0 ? Color(0xFF97291F) : null),
+                              color: beban > 0 ? glassAccent() : null),
                           const Divider(height: 1),
                           _sumRow('Total Pendapatan Bersih', rp(pendapatan),
                               bold: true,
-                              color: pendapatan < 0 ? Color(0xFF97291F) : null),
+                              color: pendapatan < 0 ? glassAccent() : null),
                           const Divider(height: 1),
                           _sumRow('Jumlah Transaksi', '$n'),
                           const Divider(height: 1),
@@ -1107,7 +1164,8 @@ class _SalesBarChartState extends State<_SalesBarChart> {
                             overflow: TextOverflow.clip,
                             style: TextStyle(
                                 fontSize: d.mode == 'day' ? 9 : 10,
-                                color: cs.outline)),
+                                color: merahInk(
+                                    context, cs.outline, Colors.white70))),
                       ]),
                 ),
               ),
@@ -1124,10 +1182,12 @@ class _SalesBarChartState extends State<_SalesBarChart> {
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Grafik Penjualan',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge
-                  ?.copyWith(fontWeight: FontWeight.bold)),
+              style: _wh(
+                  context,
+                  Theme.of(context)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontWeight: FontWeight.bold))),
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
@@ -1189,7 +1249,10 @@ class _SalesBarChartState extends State<_SalesBarChart> {
                         'Per ${_modeName[d.mode]} • Total ${rp(total)} • $n transaksi',
                         style: TextStyle(
                             fontSize: 12,
-                            color: Theme.of(context).colorScheme.outline)),
+                            color: merahInk(
+                                context,
+                                Theme.of(context).colorScheme.outline,
+                                Colors.white70))),
                     const SizedBox(height: 12),
                     _chart(d),
                   ]);
@@ -1321,7 +1384,9 @@ class _ReportTrendState extends State<ReportTrend> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _bata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) {
     final len = _periods[per]!;
     final o = AdminScope.value;
     return ListView(padding: const EdgeInsets.all(16), children: [
@@ -1377,10 +1442,13 @@ class _ReportTrendState extends State<ReportTrend> {
                       Row(children: [
                         Expanded(
                             child: Text('Kemasan $k',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.bold))),
+                                style: _wh(
+                                    context,
+                                    Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(
+                                            fontWeight: FontWeight.bold)))),
                         Text('$total pcs',
                             style:
                                 const TextStyle(fontWeight: FontWeight.bold)),
@@ -1443,7 +1511,9 @@ class ReportAttendance extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _bata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) {
     final o = AdminScope.value;
     return ListView(padding: const EdgeInsets.all(16), children: [
       _title(context, 'Laporan Absensi${o.isEmpty ? '' : ' • $o'}'),
@@ -1600,10 +1670,9 @@ class _CatalogPageState extends State<CatalogPage> {
                   if (img != null)
                     TextButton.icon(
                         onPressed: () => set(() => img = null),
-                        icon: const Icon(Icons.delete_outline,
-                            color: Color(0xFF97291F)),
-                        label: const Text('Hapus',
-                            style: TextStyle(color: Color(0xFF97291F)))),
+                        icon: Icon(Icons.delete_outline, color: glassAccent()),
+                        label: Text('Hapus',
+                            style: TextStyle(color: glassAccent()))),
                 ]),
                 const SizedBox(height: 8),
                 TextField(
@@ -1713,7 +1782,9 @@ class _CatalogPageState extends State<CatalogPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => _bata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) => Scaffold(
         floatingActionButton: FloatingActionButton.extended(
             backgroundColor: Colors.white,
             foregroundColor: Color(0xFF97291F),
@@ -1758,12 +1829,12 @@ class _CatalogPageState extends State<CatalogPage> {
                         if (a == 'edit') _edit(p);
                         if (a == 'hapus') _delete(p);
                       },
-                      itemBuilder: (_) => const [
+                      itemBuilder: (_) => [
                         PopupMenuItem(value: 'edit', child: Text('Edit')),
                         PopupMenuItem(
                             value: 'hapus',
                             child: Text('Hapus',
-                                style: TextStyle(color: Color(0xFF97291F)))),
+                                style: TextStyle(color: glassAccent()))),
                       ],
                     ),
                     onTap: () => _edit(p),
@@ -1849,7 +1920,9 @@ class _InventoryPageState extends State<InventoryPage> {
   }
 
   @override
-  Widget build(BuildContext context) =>
+  Widget build(BuildContext context) => _bata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) =>
       ListView(padding: const EdgeInsets.all(16), children: [
         _title(context, 'Inventaris — Kemasan'),
         _note(
@@ -1883,7 +1956,8 @@ class _InventoryPageState extends State<InventoryPage> {
                                 for (final g in lain)
                                   '${g.first['cname'] ?? g.first['category']}'
                               }.join(' • '),
-                              style: Theme.of(context).textTheme.titleSmall),
+                              style: _wh(context,
+                                  Theme.of(context).textTheme.titleSmall)),
                         ),
                         for (final g in lain)
                           for (final v in g)
@@ -1911,8 +1985,8 @@ class _InventoryPageState extends State<InventoryPage> {
                               '${v['kemasan']} • ${rp(v['price'] as int)}'),
                           trailing: IconButton(
                               tooltip: 'Hapus kemasan',
-                              icon: const Icon(Icons.delete_outline,
-                                  color: Color(0xFF97291F)),
+                              icon: Icon(Icons.delete_outline,
+                                  color: glassAccent()),
                               onPressed: () => _delVariant(v)),
                         ),
                       TextButton.icon(
@@ -2173,10 +2247,10 @@ class _StaffPageState extends State<StaffPage> {
                         }),
                       ),
                   if (sel.isEmpty)
-                    const Padding(
+                    Padding(
                         padding: EdgeInsets.only(top: 4),
                         child: Text('Pilih minimal satu outlet',
-                            style: TextStyle(color: Color(0xFF97291F)))),
+                            style: TextStyle(color: glassAccent()))),
                 ],
               ]),
             ),
@@ -2351,8 +2425,8 @@ class _StaffPageState extends State<StaffPage> {
                     decoration: const InputDecoration(labelText: 'Password')),
                 const SizedBox(height: 8),
                 if (outlets.isEmpty)
-                  const Text('Belum ada outlet. Tambah dulu di menu Outlet.',
-                      style: TextStyle(color: Color(0xFF97291F)))
+                  Text('Belum ada outlet. Tambah dulu di menu Outlet.',
+                      style: TextStyle(color: glassAccent()))
                 else
                   DropdownButtonFormField<String>(
                     initialValue: sel,
@@ -2524,7 +2598,9 @@ class _StaffPageState extends State<StaffPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _bata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) {
     final o = AdminScope.value;
     final dev = Session.isDevelop;
     const sqlUsers =
@@ -2598,8 +2674,7 @@ class _StaffPageState extends State<StaffPage> {
                   if (u['role'] != 'develop' || u['id'] != Session.id)
                     IconButton(
                         tooltip: 'Hapus akun',
-                        icon: const Icon(Icons.delete_outline,
-                            color: Color(0xFF97291F)),
+                        icon: Icon(Icons.delete_outline, color: glassAccent()),
                         onPressed: () => _delete(u)),
                 ],
                 onSaved: () {
@@ -2860,7 +2935,7 @@ class _SubEditorState extends State<_SubEditor> {
                     '${expired ? '  • SUDAH BERAKHIR' : ''}',
             style: TextStyle(
                 fontWeight: FontWeight.w600,
-                color: expired ? Color(0xFF97291F) : null)),
+                color: expired ? glassAccent() : null)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 4, children: [
           for (final m in const {
@@ -2984,8 +3059,7 @@ class _CatDialogState extends State<_CatDialog> {
               if (err != null)
                 Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: Text(err!,
-                        style: const TextStyle(color: Color(0xFF97291F)))),
+                    child: Text(err!, style: TextStyle(color: glassAccent()))),
               for (final k in cats)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -3075,7 +3149,9 @@ class _TargetPageState extends State<TargetPage> {
       ]);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _bata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) {
     final o = AdminScope.value;
     if (o.isEmpty) return _picker(context);
     return ListView(padding: const EdgeInsets.all(16), children: [
@@ -3578,8 +3654,7 @@ class _OutletPageState extends State<OutletPage> {
               ? null
               : IconButton(
                   tooltip: 'Hapus outlet',
-                  icon: const Icon(Icons.delete_outline,
-                      color: Color(0xFF97291F)),
+                  icon: Icon(Icons.delete_outline, color: glassAccent()),
                   onPressed: () =>
                       _del(r['name'] as String, (r['staff'] as num).toInt())),
         ),
@@ -3667,7 +3742,9 @@ class _OutletPageState extends State<OutletPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => _bata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) => Scaffold(
         floatingActionButton: Session.isDevelop
             ? FloatingActionButton.extended(
                 backgroundColor: Colors.white,

@@ -337,11 +337,13 @@ class _HistoryPageState extends State<HistoryPage> {
 
   Widget _column(String title, IconData icon, List<Rec> rows,
       {bool showMethod = false}) {
-    final cs = Theme.of(context).colorScheme;
+    final cs = glassScheme(context);
     final sum = rows.fold<int>(0, (a, e) => a + trxMoney(e));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Container(
-        color: cs.primaryContainer.withValues(alpha: 0.4),
+        color: GlassScope.bataOf(context)
+            ? const Color(0x26000000)
+            : cs.primaryContainer.withValues(alpha: 0.4),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(children: [
           Icon(icon, color: cs.primary),
@@ -384,14 +386,17 @@ class _HistoryPageState extends State<HistoryPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(children: [
+  Widget build(BuildContext context) => glassBata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) => Column(children: [
         Padding(
           padding: const EdgeInsets.all(12),
           child: Row(children: [
             Expanded(
                 child: Text(
                     'Riwayat Transaksi${Session.isAdmin && !AdminScope.isAll ? ' • ${AdminScope.value}' : ''}',
-                    style: Theme.of(context).textTheme.titleLarge,
+                    style: glassWh(
+                        context, Theme.of(context).textTheme.titleLarge),
                     overflow: TextOverflow.ellipsis)),
             if (!follow)
               TextButton(
@@ -695,8 +700,7 @@ class _AccountPageState extends State<AccountPage> {
               onTap: () => Navigator.pop(c, 'gal')),
           if (_hasPhoto)
             ListTile(
-                leading:
-                    const Icon(Icons.delete_outline, color: Color(0xFF97291F)),
+                leading: Icon(Icons.delete_outline, color: glassAccent()),
                 title: const Text('Hapus foto profil'),
                 onTap: () => Navigator.pop(c, 'del')),
         ]),
@@ -724,9 +728,12 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   @override
-  Widget build(BuildContext context) =>
+  Widget build(BuildContext context) => glassBata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) =>
       ListView(padding: const EdgeInsets.all(16), children: [
-        Text('Akun', style: Theme.of(context).textTheme.titleLarge),
+        Text('Akun',
+            style: glassWh(context, Theme.of(context).textTheme.titleLarge)),
         const SizedBox(height: 12),
         GlassCard(
           child: ListTile(
@@ -770,7 +777,8 @@ class _AccountPageState extends State<AccountPage> {
                     openRec == null
                         ? 'Belum check in'
                         : 'Check in sejak ${fmtDt(openRec!['check_in'] as String)}',
-                    style: Theme.of(context).textTheme.titleMedium),
+                    style: glassWh(
+                        context, Theme.of(context).textTheme.titleMedium)),
                 const SizedBox(height: 12),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   FilledButton.icon(
@@ -784,14 +792,16 @@ class _AccountPageState extends State<AccountPage> {
                       label: const Text('Check Out')),
                 ]),
                 const SizedBox(height: 8),
-                const Text('Absen memakai foto langsung dari kamera',
-                    style: TextStyle(fontSize: 12, color: Colors.grey)),
+                Text('Absen memakai foto langsung dari kamera',
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: merahInk(context, Colors.grey, Colors.white70))),
               ]),
             ),
           ),
           const SizedBox(height: 12),
           Text('Riwayat absensi',
-              style: Theme.of(context).textTheme.titleMedium),
+              style: glassWh(context, Theme.of(context).textTheme.titleMedium)),
           for (final r in recent)
             ListTile(
               dense: true,
@@ -953,7 +963,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _row(String label,
       {String? value, String? sub, VoidCallback? onTap, Widget? trailing}) {
-    final cs = Theme.of(context).colorScheme;
+    final cs = glassScheme(context);
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -982,7 +992,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 child: Text(value,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        color: onTap == null ? cs.outline : cs.primary)),
+                        color: onTap == null
+                            ? cs.outline
+                            : merahInk(context, cs.primary))),
               ),
             if (onTap != null) Icon(Icons.chevron_right, color: cs.outline),
           ],
@@ -992,7 +1004,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   List<Widget> _left() {
-    final cs = Theme.of(context).colorScheme;
+    final cs = glassScheme(context);
     return [
       _sec('Printer Thermal Bluetooth'),
       Padding(
@@ -1120,9 +1132,11 @@ class _SettingsPageState extends State<SettingsPage> {
       ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glassBata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) {
     final wide = MediaQuery.of(context).size.width >= 700;
-    final cs = Theme.of(context).colorScheme;
+    final cs = glassScheme(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       child: Column(children: [

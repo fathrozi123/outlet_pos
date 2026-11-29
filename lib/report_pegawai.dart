@@ -161,8 +161,10 @@ class _ReportPegawaiState extends State<ReportPegawai> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+  Widget build(BuildContext context) => glassBata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) {
+    final cs = glassScheme(context);
     final now = DateTime.now();
     final opts = [
       for (final e in emps)
@@ -171,7 +173,7 @@ class _ReportPegawaiState extends State<ReportPegawai> {
     final rangeTxt = '${_fmt.format(range.start)} - ${_fmt.format(range.end)}';
     return ListView(padding: const EdgeInsets.all(16), children: [
       Text('Laporan Pegawai${outlet.isEmpty ? '' : ' • $outlet'}',
-          style: Theme.of(context).textTheme.titleLarge),
+          style: glassWh(context, Theme.of(context).textTheme.titleLarge)),
       const SizedBox(height: 4),
       Text(
           'Transaksi tiap pegawai dihitung dari check-in sampai check-out (per shift).',

@@ -25,7 +25,7 @@ String _dmy(String iso) => DateFormat('dd/MM/yyyy').format(DateTime.parse(iso));
   final diff = counted - expected;
   if (diff > 0) return ('PLUS ${rp(diff)}', Colors.green.shade700);
   if (diff == 0) return ('BALANCE', Colors.blue.shade700);
-  return ('MINUS ${rp(-diff)}', Color(0xFF97291F));
+  return ('MINUS ${rp(-diff)}', glassAccent());
 }
 
 class ClosingPage extends StatefulWidget {
@@ -332,7 +332,8 @@ class _ClosingPageState extends State<ClosingPage> {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(children: [
         if (icon != null) ...[
-          Icon(icon, size: 14, color: Colors.grey),
+          Icon(icon,
+              size: 14, color: merahInk(context, Colors.grey, Colors.white70)),
           const SizedBox(width: 4),
         ],
         Expanded(child: Text(label)),
@@ -354,7 +355,7 @@ class _ClosingPageState extends State<ClosingPage> {
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Icon(icon, color: cs.primary),
+            Icon(icon, color: merahInk(context, cs.primary)),
             const SizedBox(width: 8),
             Expanded(
                 child: Text(title,
@@ -393,19 +394,24 @@ class _ClosingPageState extends State<ClosingPage> {
             decoration: BoxDecoration(
               color: on ? c.withValues(alpha: .15) : null,
               border: Border.all(
-                  color: on ? c : Colors.grey.shade400, width: on ? 2 : 1),
+                  color: on
+                      ? c
+                      : merahInk(context, Colors.grey.shade400, Colors.white38),
+                  width: on ? 2 : 1),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(t,
                 style: TextStyle(
                     fontWeight: on ? FontWeight.w800 : FontWeight.w500,
-                    color: on ? c : Colors.grey)),
+                    color: on
+                        ? c
+                        : merahInk(context, Colors.grey, Colors.white70))),
           ),
         );
     return Row(children: [
       chip('Plus', Colors.green.shade700, st.startsWith('PLUS')),
       chip('Balance', Colors.blue.shade700, st == 'BALANCE'),
-      chip('Minus', Color(0xFF97291F), st.startsWith('MINUS')),
+      chip('Minus', glassAccent(), st.startsWith('MINUS')),
     ]);
   }
 
@@ -427,10 +433,12 @@ class _ClosingPageState extends State<ClosingPage> {
               label: const Text('Tambah')),
       ]),
       if (expenses.isEmpty)
-        const Padding(
-            padding: EdgeInsets.only(bottom: 4),
+        Padding(
+            padding: const EdgeInsets.only(bottom: 4),
             child: Text('Belum ada pengeluaran',
-                style: TextStyle(fontSize: 12, color: Colors.grey))),
+                style: TextStyle(
+                    fontSize: 12,
+                    color: merahInk(context, Colors.grey, Colors.white70)))),
       for (final e in expenses)
         Padding(
           padding: const EdgeInsets.only(left: 8),
@@ -444,22 +452,23 @@ class _ClosingPageState extends State<ClosingPage> {
                   visualDensity: VisualDensity.compact,
                   iconSize: 18,
                   tooltip: 'Hapus',
-                  icon: const Icon(Icons.close, color: Color(0xFF97291F)),
+                  icon: Icon(Icons.close, color: glassAccent()),
                   onPressed: () => _delExpense(e)),
           ]),
         ),
       const Divider(height: 12),
       _ro('Modal', rp(_v(modal))),
       _ro('Pengeluaran', spent == 0 ? rp(0) : '- ${rp(spent)}',
-          color: spent > 0 ? Color(0xFF97291F) : null),
+          color: spent > 0 ? glassAccent() : null),
       const Divider(height: 12),
       _ro('Sisa modal', rp(left),
-          bold: true,
-          color: left < 0 ? Color(0xFF97291F) : Colors.green.shade700),
-      const Padding(
-        padding: EdgeInsets.only(top: 4),
+          bold: true, color: left < 0 ? glassAccent() : Colors.green.shade700),
+      Padding(
+        padding: const EdgeInsets.only(top: 4),
         child: Text('Sisa modal berkurang otomatis saat ada pengeluaran.',
-            style: TextStyle(fontSize: 12, color: Colors.grey)),
+            style: TextStyle(
+                fontSize: 12,
+                color: merahInk(context, Colors.grey, Colors.white70))),
       ),
       _saveBtn(dirtyModal, savingModal, _saveModal, 'Simpan Modal'),
     ]);
@@ -521,12 +530,14 @@ class _ClosingPageState extends State<ClosingPage> {
             ),
           ),
         ),
-      const Padding(
-        padding: EdgeInsets.only(top: 6),
+      Padding(
+        padding: const EdgeInsets.only(top: 6),
         child: Text(
             'Tiap sinkronisasi menjadi catatan baru di riwayat dan tidak bisa diubah.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: Colors.grey)),
+            style: TextStyle(
+                fontSize: 12,
+                color: merahInk(context, Colors.grey, Colors.white70))),
       ),
     ]);
   }
@@ -616,10 +627,11 @@ class _ClosingPageState extends State<ClosingPage> {
     final cs = Theme.of(context).colorScheme;
     return _card('Riwayat Sinkronisasi', Icons.history, [
       if (history.isEmpty)
-        const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
+        Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text('Belum ada sinkronisasi yang tersimpan',
-                style: TextStyle(color: Colors.grey))),
+                style: TextStyle(
+                    color: merahInk(context, Colors.grey, Colors.white70)))),
       for (final r in history)
         Builder(builder: (_) {
           final at = DateTime.parse(r['created_at'] as String);
@@ -651,7 +663,9 @@ class _ClosingPageState extends State<ClosingPage> {
 
   // ---------- halaman ----------
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glassBata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) {
     final o = outlet;
     return Column(children: [
       Padding(
@@ -659,7 +673,8 @@ class _ClosingPageState extends State<ClosingPage> {
         child: Row(children: [
           Expanded(
               child: Text('Modal dan Sinkronisasi${o == null ? '' : ' • $o'}',
-                  style: Theme.of(context).textTheme.titleLarge,
+                  style:
+                      glassWh(context, Theme.of(context).textTheme.titleLarge),
                   overflow: TextOverflow.ellipsis)),
           if (!isToday)
             TextButton(

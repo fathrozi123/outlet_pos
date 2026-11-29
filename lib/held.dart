@@ -237,7 +237,7 @@ class _HeldSheetState extends State<HeldSheet> {
                             const Spacer(),
                             IconButton(
                                 tooltip: 'Hapus',
-                                color: Color(0xFF97291F),
+                                color: glassAccent(),
                                 onPressed: () => _hapus(o),
                                 icon: const Icon(Icons.delete_outline)),
                             FilledButton.icon(

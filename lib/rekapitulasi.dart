@@ -129,11 +129,14 @@ class Rekap {
 
 Widget _title(BuildContext c, String t) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: Text(t, style: Theme.of(c).textTheme.titleLarge));
+    child: Text(t, style: glassWh(c, Theme.of(c).textTheme.titleLarge)));
 
 Widget _note(String t) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: Text(t, style: const TextStyle(fontSize: 12)));
+    child: Builder(
+        builder: (c) => Text(t,
+            style: TextStyle(
+                fontSize: 12, color: merahInk(c, const Color(0xFF2B1B1B))))));
 
 /// Belum ada outlet dipilih: tampilkan kotak outlet, ketuk satu untuk masuk.
 class _OutletPicker extends StatelessWidget {
@@ -141,7 +144,9 @@ class _OutletPicker extends StatelessWidget {
   const _OutletPicker(this.title, this.note);
 
   @override
-  Widget build(BuildContext context) =>
+  Widget build(BuildContext context) => glassBata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) =>
       ListView(padding: const EdgeInsets.all(16), children: [
         _title(context, title),
         _note(note),
@@ -245,7 +250,9 @@ class _BebanPageState extends State<BebanPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glassBata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) {
     if (outlet.isEmpty) {
       return const _OutletPicker('Rekapitulasi • Beban',
           'Beban diinput per outlet. Pilih outlet di bawah (atau di bilah atas).');
@@ -361,7 +368,9 @@ class _ModalPageState extends State<ModalPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glassBata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) {
     if (outlet.isEmpty) {
       return const _OutletPicker('Rekapitulasi • Modal',
           'Persen modal diatur per outlet. Pilih outlet di bawah (atau di bilah atas).');

@@ -223,7 +223,14 @@ class _PosPageState extends State<PosPage> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                 decoration: BoxDecoration(
-                  color: on ? cs.primaryContainer : Colors.white,
+                  // Tema Kaca latar Gelap: kartu yang tidak dipilih memakai
+                  // kaca tipis (bukan putih) supaya teks terang tetap terbaca.
+                  color: on
+                      ? cs.primaryContainer
+                      : (GlassScope.darkOf(context) &&
+                              !GlassScope.bataOf(context)
+                          ? const Color(0x14FFFFFF)
+                          : Colors.white),
                   border: Border.all(
                       color: on ? cs.primary : cs.outlineVariant, width: 1),
                   borderRadius: BorderRadius.circular(12),
@@ -243,12 +250,12 @@ class _PosPageState extends State<PosPage> {
                             fontSize: 15, color: habis ? Colors.grey : null)),
                   ),
                   if (habis)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(right: 8),
                       child: Text('Stok habis',
                           style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF97291F),
+                              color: glassAccent(),
                               fontWeight: FontWeight.w700)),
                     ),
                   Text(rp(vs[i]['price'] as int),
@@ -802,7 +809,7 @@ class _PosPageState extends State<PosPage> {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                     fontSize: kecil ? 10 : 12.5,
-                                    color: _hargaWarna,
+                                    color: glassAccent(_hargaWarna),
                                     fontWeight: FontWeight.w800),
                               ),
                             ),
@@ -930,9 +937,10 @@ class _PosPageState extends State<PosPage> {
                                                     context, Colors.black87))),
                                         if (n > 0)
                                           Text('Di pesanan: $n',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                   fontSize: 11,
-                                                  color: _hargaWarna,
+                                                  color:
+                                                      glassAccent(_hargaWarna),
                                                   fontWeight: FontWeight.w600)),
                                       ]),
                                 ),
@@ -1006,7 +1014,7 @@ class _PosPageState extends State<PosPage> {
                     decoration: BoxDecoration(
                         color: _hargaWarna.withValues(alpha: .12),
                         borderRadius: BorderRadius.circular(12)),
-                    child: Icon(icon, color: _hargaWarna),
+                    child: Icon(icon, color: glassAccent(_hargaWarna)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -1096,8 +1104,8 @@ class _PosPageState extends State<PosPage> {
               controller: _search,
               decoration: InputDecoration(
                 hintText: 'Cari menu atau ketik kode (#01)...',
-                prefixIcon:
-                    Icon(Icons.search_rounded, size: 22, color: cs.primary),
+                prefixIcon: Icon(Icons.search_rounded,
+                    size: 22, color: merahInk(context, cs.primary)),
                 suffixIcon: q.isEmpty
                     ? null
                     : IconButton(
@@ -1200,8 +1208,8 @@ class _PosPageState extends State<PosPage> {
                                   subtitle: p['minp'] == null
                                       ? null
                                       : Text('Mulai ${rp(p['minp'] as int)}',
-                                          style: const TextStyle(
-                                              color: _hargaWarna,
+                                          style: TextStyle(
+                                              color: glassAccent(_hargaWarna),
                                               fontWeight: FontWeight.w700)),
                                   trailing: inCart > 0
                                       ? Container(
@@ -1269,8 +1277,8 @@ class _PosPageState extends State<PosPage> {
               color: cs.primary.withValues(alpha: .1),
               borderRadius: BorderRadius.circular(12),
             ),
-            child:
-                Icon(Icons.shopping_bag_rounded, color: cs.primary, size: 20),
+            child: Icon(Icons.shopping_bag_rounded,
+                color: merahInk(context, cs.primary), size: 20),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -1278,17 +1286,21 @@ class _PosPageState extends State<PosPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                 Text('Keranjang',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w800)),
+                    style: glassWh(
+                        context,
+                        Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w800))),
                 Text('$_count item dipilih',
-                    style: TextStyle(fontSize: 11, color: cs.outline)),
+                    style: TextStyle(
+                        fontSize: 11,
+                        color: merahInk(context, cs.outline, Colors.white70))),
               ])),
           if (cart.isNotEmpty)
             TextButton.icon(
                 style: TextButton.styleFrom(
-                  foregroundColor: Color(0xFF97291F),
+                  foregroundColor: merahInk(context, const Color(0xFF97291F)),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 ),
@@ -1322,7 +1334,10 @@ class _PosPageState extends State<PosPage> {
                             color: glassInk(context, const Color(0xFF2B1B1B)))),
                     const SizedBox(height: 4),
                     Text('Pilih produk dari menu untuk menambahkan',
-                        style: TextStyle(fontSize: 13, color: cs.outline)),
+                        style: TextStyle(
+                            fontSize: 13,
+                            color:
+                                merahInk(context, cs.outline, Colors.white70))),
                   ],
                 ),
               )
@@ -1458,7 +1473,8 @@ class _PosPageState extends State<PosPage> {
                             Text('${rp(e.price)} × ${e.qty} = ${rp(e.sub)}',
                                 style: TextStyle(
                                     fontSize: 12,
-                                    color: cs.outline,
+                                    color: merahInk(
+                                        context, cs.outline, Colors.white70),
                                     fontWeight: FontWeight.w600)),
                           ]),
                           if (e.note.isNotEmpty)
@@ -1519,13 +1535,14 @@ class _PosPageState extends State<PosPage> {
                       style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: cs.onPrimaryContainer)),
+                          color: merahInk(
+                              context, cs.onPrimaryContainer, Colors.white70))),
                   const SizedBox(height: 2),
                   Text(rp(_total),
                       style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 22,
-                          color: cs.primary)),
+                          color: merahInk(context, cs.primary))),
                 ],
               ),
               const Spacer(),
@@ -1546,8 +1563,10 @@ class _PosPageState extends State<PosPage> {
               height: 52,
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: cs.primary,
-                  side: BorderSide(color: cs.primary.withValues(alpha: 0.6)),
+                  foregroundColor: merahInk(context, cs.primary),
+                  side: BorderSide(
+                      color:
+                          merahInk(context, cs.primary).withValues(alpha: 0.6)),
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16)),
@@ -1618,7 +1637,8 @@ class _PosPageState extends State<PosPage> {
             color: cs.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(Icons.local_offer_outlined, size: 18, color: cs.primary),
+          child: Icon(Icons.local_offer_outlined,
+              size: 18, color: merahInk(context, cs.primary)),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -1629,7 +1649,9 @@ class _PosPageState extends State<PosPage> {
             Text(note,
                 style: TextStyle(
                     fontSize: 11,
-                    color: _promoStock <= 0 ? Color(0xFF97291F) : cs.outline)),
+                    color: _promoStock <= 0
+                        ? glassAccent()
+                        : merahInk(context, cs.outline, Colors.white70))),
           ]),
         ),
         IconButton(
@@ -1653,15 +1675,17 @@ class _PosPageState extends State<PosPage> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
+      backgroundColor:
+          GlassScope.bataOf(context) ? const Color(0xFF3A1014) : null,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (c) => StatefulBuilder(builder: (c, set) {
+      builder: (c) => glassBata(c, StatefulBuilder(builder: (c, set) {
         _sheetSet = set;
         return SizedBox(
             height: MediaQuery.of(c).size.height * 0.75,
             child: _cartPanel(sheetCtx: c));
-      }),
+      })),
     ).whenComplete(() => _sheetSet = null);
   }
 
@@ -1752,12 +1776,12 @@ class _PosPageState extends State<PosPage> {
                     children: [
                       Text('Lihat & Bayar',
                           style: TextStyle(
-                              color: cs.primary,
+                              color: merahInk(context, cs.primary),
                               fontWeight: FontWeight.w800,
                               fontSize: 13)),
                       const SizedBox(width: 4),
                       Icon(Icons.arrow_forward_rounded,
-                          size: 16, color: cs.primary),
+                          size: 16, color: merahInk(context, cs.primary)),
                     ],
                   ),
                 ),
@@ -1796,7 +1820,9 @@ class _PosPageState extends State<PosPage> {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (c, box) {
+  Widget build(BuildContext context) => glassBata(context, _buildBody(context));
+
+  Widget _buildBody(BuildContext context) => LayoutBuilder(builder: (c, box) {
         if (box.maxWidth >= 560) {
           return Row(children: [
             Expanded(child: _grid()),
@@ -2084,7 +2110,7 @@ class _PayDialogState extends State<PayDialog> {
               style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
-                  color: enough ? Colors.green.shade700 : Color(0xFF97291F))),
+                  color: enough ? Colors.green.shade700 : glassAccent())),
         ),
       if (enough && maxJajan > 0)
         Container(
@@ -2318,7 +2344,7 @@ class _SuccessView extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: (printed ? Colors.green : Color(0xFF97291F))
+                    color: (printed ? Colors.green : glassAccent())
                         .withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -2329,9 +2355,7 @@ class _SuccessView extends StatelessWidget {
                     style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: printed
-                            ? Colors.green.shade800
-                            : Color(0xFF97291F)),
+                        color: printed ? Colors.green.shade800 : glassAccent()),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -2348,7 +2372,7 @@ class _SuccessView extends StatelessWidget {
                     ] else ...[
                       _box(c, 'Diterima', rp(t['cash'] as int), w),
                       _box(c, 'Kembalian', rp(t['change_amt'] as int), w,
-                          color: Color(0xFF97291F)),
+                          color: glassAccent()),
                       if (jajanOf(t) > 0) ...[
                         _box(
                             c,

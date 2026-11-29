@@ -196,7 +196,9 @@ class _ScopeBarState extends State<ScopeBar> {
   Widget build(BuildContext context) => ValueListenableBuilder<String>(
         valueListenable: AdminScope.outlet,
         builder: (c, sel, _) => Material(
-          color: Theme.of(c).colorScheme.surfaceContainerLow,
+          color: GlassScope.bataOf(c)
+              ? const Color(0x59000000)
+              : Theme.of(c).colorScheme.surfaceContainerLow,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
@@ -210,6 +212,10 @@ class _ScopeBarState extends State<ScopeBar> {
                     : (outlets.contains(sel) ? sel : ''),
                 isExpanded: true,
                 dropdownColor: glassSolid(c),
+                style: GlassScope.bataOf(c)
+                    ? const TextStyle(fontSize: 16, color: Colors.white)
+                    : null,
+                iconEnabledColor: GlassScope.bataOf(c) ? Colors.white : null,
                 borderRadius: BorderRadius.circular(16),
                 decoration: InputDecoration(
                     isDense: true,
@@ -226,7 +232,7 @@ class _ScopeBarState extends State<ScopeBar> {
                         borderSide: BorderSide(
                             color: Theme.of(c).colorScheme.outlineVariant)),
                     prefixIcon: Icon(Icons.storefront_rounded,
-                        color: Theme.of(c).colorScheme.primary)),
+                        color: merahInk(c, Theme.of(c).colorScheme.primary))),
                 items: [
                   DropdownMenuItem(
                       value: '',
@@ -245,7 +251,8 @@ class _ScopeBarState extends State<ScopeBar> {
                                   ? Icons.home_work_outlined
                                   : Icons.groups_outlined,
                               size: 18,
-                              color: Theme.of(c).colorScheme.primary),
+                              color:
+                                  merahInk(c, Theme.of(c).colorScheme.primary)),
                           const SizedBox(width: 8),
                           Flexible(
                               child: Text(

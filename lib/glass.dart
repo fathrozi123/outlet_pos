@@ -4,6 +4,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'prefs.dart';
+
 /// Memberi tahu semua widget di bawahnya apakah Tema Kaca sedang aktif.
 /// Dipakai [GlassCard] supaya otomatis berganti antara Card biasa dan kaca.
 class GlassScope extends InheritedWidget {
@@ -47,6 +49,89 @@ class GlassScope extends InheritedWidget {
 Color glassInk(BuildContext context, Color light,
         [Color dark = const Color(0xFFF2F3F7)]) =>
     GlassScope.darkOf(context) ? dark : light;
+
+/// Warna aksen untuk teks/ikon merah di atas kaca. Biasanya [light] (merah
+/// tua), tetapi HANYA di Tema Kaca latar Merah menjadi putih supaya terbaca di
+/// atas panel marun. Latar Putih dan Gelap tidak berubah. Tidak butuh
+/// BuildContext (membaca Prefs); halaman yang sedang tampil memakai nilai
+/// terbaru saat dibangun ulang.
+Color glassAccent([Color light = const Color(0xFF97291F)]) =>
+    (Prefs.kaca.value && Prefs.kacaLatar.value == 'bata')
+        ? Colors.white
+        : light;
+
+/// [normal] di semua tampilan, kecuali Tema Kaca latar Merah: [merah]
+/// (putih bawaan).
+Color merahInk(BuildContext context, Color normal,
+        [Color merah = Colors.white]) =>
+    GlassScope.bataOf(context) ? merah : normal;
+
+/// Tema Kaca latar Merah: teks, ikon, ListTile, isian, dan tombol garis bawaan
+/// di dalam [child] menjadi putih supaya terbaca di atas panel marun. Tampilan
+/// lain tidak berubah. Dialog/bottom sheet yang dibuka dari context di atas
+/// pembungkus ini tetap memakai tema asli (latarnya hampir putih).
+Widget glassBata(BuildContext context, Widget child) {
+  if (!GlassScope.bataOf(context)) return child;
+  final t = Theme.of(context);
+  const putih = Colors.white;
+  return Theme(
+    data: t.copyWith(
+      textTheme: t.textTheme.apply(bodyColor: putih, displayColor: putih),
+      iconTheme: t.iconTheme.copyWith(color: putih),
+      listTileTheme: t.listTileTheme.copyWith(
+        textColor: putih,
+        iconColor: putih,
+        subtitleTextStyle: const TextStyle(color: Colors.white70),
+      ),
+      colorScheme: t.colorScheme.copyWith(
+        onSurface: putih,
+        onSurfaceVariant: Colors.white70,
+        outline: Colors.white70,
+      ),
+      inputDecorationTheme: t.inputDecorationTheme.copyWith(
+        fillColor: const Color(0x1AFFFFFF),
+        hintStyle: const TextStyle(color: Colors.white54, fontSize: 14),
+        labelStyle: const TextStyle(color: Colors.white70),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: (t.outlinedButtonTheme.style ?? const ButtonStyle()).copyWith(
+          foregroundColor: const WidgetStatePropertyAll(putih),
+          side: const WidgetStatePropertyAll(
+              BorderSide(color: Color(0x66FFFFFF))),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: (t.textButtonTheme.style ?? const ButtonStyle()).copyWith(
+          foregroundColor: const WidgetStatePropertyAll(putih),
+        ),
+      ),
+    ),
+    child: DefaultTextStyle.merge(
+      style: const TextStyle(color: putih),
+      child: child,
+    ),
+  );
+}
+
+/// Gaya teks dari Theme yang menjadi putih di Tema Kaca latar Merah.
+TextStyle? glassWh(BuildContext c, TextStyle? st) =>
+    GlassScope.bataOf(c) ? st?.copyWith(color: Colors.white) : st;
+
+/// ColorScheme untuk teks/ikon aksen: di Tema Kaca latar Merah aksen, garis
+/// tipis, dan teks kesalahan menjadi putih; tampilan lain memakai skema asli.
+ColorScheme glassScheme(BuildContext context) {
+  final cs = Theme.of(context).colorScheme;
+  if (!GlassScope.bataOf(context)) return cs;
+  return cs.copyWith(
+    primary: Colors.white,
+    onSurface: Colors.white,
+    onSurfaceVariant: Colors.white70,
+    outline: Colors.white70,
+    outlineVariant: const Color(0x33FFFFFF),
+    error: Colors.white,
+    errorContainer: const Color(0x33FFFFFF),
+  );
+}
 
 /// Permukaan panel yang tembus pandang: [light] (putih) biasanya, tetapi di
 /// latar kaca gelap menjadi kaca putih tipis supaya teks terang tetap terbaca.
